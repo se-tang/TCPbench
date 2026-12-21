@@ -241,6 +241,7 @@ prepare_family() {
         SITE_DNS[$i]=$DNS_MS
         CANDIDATES[$i]=$CANDIDATE_COUNT
         if [ "$CANDIDATE_COUNT" -eq 0 ]; then
+            TEST_INDICES+=("$i")
             SUPPORTED[$i]=0
             PRECHECK[$i]=0
             TARGET_IPS[$i]=""
@@ -274,7 +275,7 @@ run_family_tests() {
         progress_index=$((progress_index + 1))
         name=${NAMES[$i]}
         if [ "${SUPPORTED[$i]}" -eq 0 ]; then
-            printf '  [%2d/%d] %-16s  不支持\n' "$progress_index" "$FAMILY_TOTAL" "$name"
+            printf '  [%2d/%d] %-16s  解析失败，保留站点并计零分\n' "$progress_index" "$FAMILY_TOTAL" "$name"
             continue
         fi
         if [ "${PRECHECK[$i]}" -eq 0 ]; then
@@ -313,7 +314,7 @@ run_family_tests() {
         valid_file=$(mktemp)
         if [ "${SUPPORTED[$i]}" -eq 0 ]; then
             supported=false
-            row=$(printf '{"name":"%s","host":"%s","target_ip":null,"dns_ms":%s,"supported":false,"candidate_count":%d,"avg":null,"min":null,"max":null,"p50":null,"success":0,"total":0,"loss_pct":0,"samples":[]}' \
+            row=$(printf '{"name":"%s","host":"%s","target_ip":null,"dns_ms":%s,"supported":false,"measurement_status":"dns_failed","attempted":0,"candidate_count":%d,"avg":null,"min":null,"max":null,"p50":null,"success":0,"total":0,"loss_pct":0,"samples":[]}' \
                 "$(json_str "$name")" "$(json_str "$host")" "$dns" "$candidates")
         else
             sample_count=0
